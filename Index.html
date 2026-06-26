@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mickey System – Inventory</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+  :root {
+    --ink: #0f172a; --ink2: #334155; --ink3: #475569; --muted: #64748b; --subtle: #94a3b8;
+    --line: #f1f5f9; --line2: #e2e8f0; --surface: #f8fafc; --white: #fff;
+    --accent: #38bdf8; --red: #ef4444; --redBg: #fef2f2; --redBorder: #fecaca;
+    --green: #22c55e; --greenBg: #f0fdf4; --greenBorder: #bbf7d0;
+    --orange: #c2410c; --orangeBg: #fff7ed; --orangeBorder: #fed7aa;
+    --blue: #1d4ed8; --blueBg: #eff6ff;
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', 'Segoe UI', sans-serif;
+  }
+  html, body { height: 100%; }
+  body { font-family: var(--sans); background: var(--surface); color: var(--ink); display: flex; min-height: 100vh; }
+  button, input, select { font-family: var(--sans); }
+  input, select { appearance: none; -webkit-appearance: none; }
+  ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
+
+  /* ── LOGIN SCREEN ── */
+  /* ═══════════════════════ LOGIN SCREEN ═══════════════════════ */
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  #login-screen {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex;
+    background: #080c14;
+    overflow: hidden;
+  }
+  #login-screen.hidden { display: none; }
+
+  /* ── Animated background grid ── */
+  .login-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    animation: gridDrift 20s linear infinite;
+  }
+  @keyframes gridDrift { from { background-position: 0 0; } to { background-position: 48px 48px; } }
+
+  /* ── Glow orbs ── */
+  .login-orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(90px); pointer-events: none;
+  }
+  .login-orb-1 {
+    width: 480px; height: 480px;
+    background: radial-gradient(circle, rgba(56,189,248,0.12) 0%, transparent 70%);
+    top: -120px; left: -100px;
+    animation: orbFloat1 8s ease-in-out infinite alternate;
+  }
+  .login-orb-2 {
+    width: 360px; height: 360px;
+    background: radial-gradient(circle, rgba(16,185,129,0.08) 0%, transparent 70%);
+    bottom: -80px; right: -80px;
+    animation: orbFloat2 10s ease-in-out infinite alternate;
+  }
+  @keyframes orbFloat1 { from { transform: translate(0,0); } to { transform: translate(30px, 40px); } }
+  @keyframes orbFloat2 { from { transform: translate(0,0); } to { transform: translate(-20px, -30px); } }
+
+  /* ── Left brand panel (desktop only) ── */
+  .login-brand {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px 56px;
+    position: relative;
+    z-index: 1;
+    border-right: 1px solid rgba(255,255,255,0.05);
+  }
+  @media (min-width: 900px) { .login-brand { display: flex; } }
+
+  .login-brand-logo {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .login-brand-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 24px rgba(56,189,248,0.35);
+  }
+  .login-brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem; font-weight: 700;
+    color: #fff; letter-spacing: 0.01em;
+  }
+  .login-brand-tag {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.62rem; color: #38bdf8;
+    font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; margin-top: 1px;
+  }
+
+  .login-brand-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .login-brand-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 3.5vw, 3.4rem);
+    font-weight: 900; line-height: 1.1;
+    color: #fff; margin-bottom: 20px;
+    letter-spacing: -0.01em;
+  }
+  .login-brand-headline em {
+    font-style: italic;
+    background: linear-gradient(90deg, #38bdf8, #34d399);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .login-brand-desc {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; color: #475569; line-height: 1.65;
+    max-width: 340px; font-weight: 400;
+  }
+
+  .login-brand-stats {
+    display: flex; gap: 32px;
+    padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .login-stat-item {}
+  .login-stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 700; color: #fff;
+  }
+  .login-stat-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem; color: #334155;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+    margin-top: 2px;
+  }
+
+  /* ── Right form panel ── */
+  .login-panel {
+    width: 100%; max-width: 480px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 32px;
+    position: relative; z-index: 1;
+  }
+  @media (min-width: 900px) { .login-panel { border-left: 1px solid rgba(255,255,255,0.04); } }
+
+  .login-card {
+    width: 100%; max-width: 380px;
+    animation: loginReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes loginReveal {
+    from { opacity: 0; transform: translateY(28px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Mobile logo shown only on small screens */
+  .login-mobile-brand {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 36px;
+  }
+  @media (min-width: 900px) { .login-mobile-brand { display: none; } }
+  .login-mobile-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 18px rgba(56,189,248,0.3);
+  }
+  .login-mobile-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem; font-weight: 700; color: #fff;
+  }
+
+  .login-greeting {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.85rem; font-weight: 700; color: #fff;
+    margin-bottom: 6px; line-height: 1.2;
+  }
+  .login-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; color: #475569; font-weight: 400;
+    margin-bottom: 36px;
+  }
+
+  /* ── Fields ── */
+  .login-field { margin-bottom: 18px; }
+  .login-label {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem; font-weight: 600; color: #64748b;
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .login-input-wrap { position: relative; }
+  .login-input-icon {
+    position: absolute; left: 15px; top: 50%; transform: translateY(-50%);
+    color: #334155; pointer-events: none; display: flex;
+  }
+  .login-input {
+    width: 100%;
+    padding: 14px 44px 14px 44px;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    color: #e2e8f0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem; font-weight: 400;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+  }
+  .login-input:focus {
+    border-color: rgba(56,189,248,0.5);
+    background: rgba(56,189,248,0.04);
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.08);
+  }
+  .login-input::placeholder { color: #1e3048; }
+  .login-input.error { border-color: rgba(239,68,68,0.5); }
+
+  .pw-toggle {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: #334155; display: flex; padding: 4px; border-radius: 6px;
+    transition: color 0.15s;
+  }
+  .pw-toggle:hover { color: #94a3b8; }
+
+  /* ── Error ── */
+  .login-error {
+    display: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem; color: #f87171; font-weight: 500;
+    margin-top: 10px; padding: 10px 14px;
+    background: rgba(239,68,68,0.08); border-radius: 10px;
+    border: 1px solid rgba(239,68,68,0.15);
+  }
+  .login-error.show { display: flex; align-items: center; gap: 7px; }
+
+  /* ── Sign In button ── */
+  .login-btn {
+    width: 100%; padding: 15px;
+    margin-top: 6px;
+    background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+    border: none; border-radius: 14px;
+    color: #07101e; font-weight: 700; font-size: 0.95rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer; letter-spacing: 0.01em;
+    box-shadow: 0 4px 24px rgba(56,189,248,0.3), 0 1px 0 rgba(255,255,255,0.15) inset;
+    transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+    position: relative; overflow: hidden;
+  }
+  .login-btn::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .login-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(56,189,248,0.4); filter: brightness(1.05); }
+  .login-btn:active { transform: scale(0.98); }
+
+  /* ── Footer ── */
+  .login-footer {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 32px; padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .login-footer-dot { width: 5px; height: 5px; border-radius: 50%; background: #10b981; flex-shrink: 0; box-shadow: 0 0 6px #10b981; }
+  .login-footer-text {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem; color: #1e3a4a; font-weight: 500; letter-spacing: 0.05em;
+  }
+
+  /* ── Shake animation ── */
+  .shake { animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
+  }
+  }
+
+  /* ── LAYOUT ── */
+  #app { display: none; min-height: 100vh; width: 100%; }
+  #sidebar { width: 220px; min-height: 100vh; background: var(--ink); display: flex; flex-direction: column; padding: 28px 0 24px; position: sticky; top: 0; height: 100vh; flex-shrink: 0; z-index: 50; }
+  #main { flex: 1; padding: 32px 36px; min-width: 0; overflow-x: hidden; }
+  .sidebar-brand { padding: 0 20px 28px; }
+  .sidebar-brand-name { font-family: var(--serif); font-size: 1.1rem; color: #fff; line-height: 1.2; margin-bottom: 3px; }
+  .sidebar-brand-sub { font-size: 0.65rem; color: #475569; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+  nav#desktop-nav { flex: 1; }
+  .nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 20px; background: none; border: none; border-left: 3px solid transparent; cursor: pointer; color: var(--muted); font-size: 0.85rem; font-weight: 500; text-align: left; transition: all 0.15s; }
+  .nav-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+  .nav-btn.active { background: rgba(255,255,255,0.08); border-left-color: var(--accent); color: #fff; font-weight: 600; }
+  .nav-btn .badge { background: var(--red); color: #fff; border-radius: 999px; font-size: 0.65rem; font-weight: 700; padding: 2px 7px; margin-left: auto; }
+  .nav-btn .nav-label { flex: 1; }
+  .sidebar-footer { padding: 20px 20px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+  .sidebar-footer-label { font-size: 0.65rem; color: #334155; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .sync-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .sync-text { font-size: 0.75rem; color: var(--muted); }
+
+  /* ── MOBILE HEADER ── */
+  #mobile-header { display: none; background: var(--ink); padding: 14px 16px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .mh-brand-name { font-family: var(--serif); font-size: 1rem; color: #fff; line-height: 1.2; }
+  .mh-brand-sub { font-size: 0.58rem; color: #475569; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+  .mh-actions { display: flex; align-items: center; gap: 10px; }
+  .mh-live { display: flex; align-items: center; gap: 5px; }
+  .mh-live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .mh-live-text { font-size: 0.65rem; color: #475569; }
+
+  /* ── MOBILE BOTTOM NAV ── */
+  #mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--ink); z-index: 200; border-top: 1px solid rgba(255,255,255,0.07); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .mnav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 4px 8px; background: none; border: none; cursor: pointer; color: #475569; gap: 3px; position: relative; }
+  .mnav-btn.active { color: var(--accent); }
+  .mnav-btn span.label { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.04em; }
+  .mnav-btn .mbadge { position: absolute; top: 6px; right: calc(50% - 18px); background: var(--red); color: #fff; border-radius: 999px; font-size: 0.55rem; font-weight: 700; padding: 1px 5px; min-width: 16px; text-align: center; display: none; }
+
+  /* ── MOBILE SIDEBAR OVERLAY ── */
+  #mobile-sidebar-overlay { display: none; position: fixed; inset: 0; z-index: 500; }
+  #mobile-sidebar-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,0.5); }
+  #mobile-sidebar-panel { position: absolute; top: 0; left: 0; bottom: 0; width: 240px; background: var(--ink); display: flex; flex-direction: column; padding: 28px 0 24px; animation: slideIn 0.25s ease; }
+  .mob-sidebar-brand-name { font-family: var(--serif); font-size: 1.1rem; color: #fff; }
+  .mob-sidebar-brand-sub { font-size: 0.65rem; color: #475569; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 2px; }
+  .mob-nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 20px; background: none; border: none; border-left: 3px solid transparent; cursor: pointer; color: var(--muted); font-size: 0.9rem; font-weight: 500; text-align: left; }
+  .mob-nav-btn.active { background: rgba(255,255,255,0.08); border-left-color: var(--accent); color: #fff; font-weight: 600; }
+  .mob-nav-btn .badge { background: var(--red); color: #fff; border-radius: 999px; font-size: 0.65rem; font-weight: 700; padding: 2px 7px; margin-left: auto; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .page-title { font-family: var(--serif); font-size: 1.5rem; font-weight: 800; color: var(--ink); }
+  .page-date { font-size: 0.76rem; color: var(--subtle); margin-top: 3px; }
+  .mobile-page-header { margin-bottom: 16px; }
+  .mobile-page-title { font-family: var(--serif); font-size: 1.3rem; font-weight: 800; color: var(--ink); }
+  .mobile-page-date { font-size: 0.72rem; color: var(--subtle); margin-top: 2px; }
+
+  /* ── BUTTONS ── */
+  .btn-add { display: flex; align-items: center; gap: 7px; background: var(--ink); color: #fff; border: none; border-radius: 10px; padding: 10px 18px; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+  .btn-add-mobile { background: var(--accent); border: none; border-radius: 8px; padding: 8px; cursor: pointer; color: var(--ink); display: flex; align-items: center; }
+  .btn-edit { background: var(--line); border: none; border-radius: 6px; padding: 7px 9px; cursor: pointer; color: var(--ink3); display: flex; align-items: center; }
+  .btn-delete { background: var(--redBg); border: none; border-radius: 6px; padding: 7px 9px; cursor: pointer; color: var(--red); display: flex; align-items: center; }
+  .btn-edit-card { background: var(--line); border: none; border-radius: 8px; padding: 8px; cursor: pointer; color: var(--ink3); display: flex; align-items: center; }
+  .btn-delete-card { background: var(--redBg); border: none; border-radius: 8px; padding: 8px; cursor: pointer; color: var(--red); display: flex; align-items: center; }
+
+  /* ── STAT CARDS ── */
+  .stat-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .stat-card { background: var(--white); border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 4px rgba(15,23,42,0.07); border: 1px solid var(--line); flex: 1 1 130px; min-width: 130px; }
+  .stat-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; color: var(--subtle); text-transform: uppercase; margin-bottom: 6px; }
+  .stat-value { font-size: 1.75rem; font-weight: 800; color: var(--ink); line-height: 1; font-family: var(--serif); }
+  .stat-sub { font-size: 0.72rem; color: var(--subtle); margin-top: 5px; }
+
+  /* ── CATEGORY CARDS ── */
+  .cat-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .cat-card { background: var(--white); border-radius: 14px; padding: 18px 20px; flex: 1 1 200px; border: 1px solid var(--line); box-shadow: 0 1px 4px rgba(15,23,42,0.05); }
+  .cat-card-label { font-size: 0.68rem; font-weight: 700; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .cat-card-value { font-size: 1.4rem; font-weight: 800; color: var(--ink); font-family: var(--serif); }
+  .cat-card-unit { font-size: 0.85rem; color: var(--subtle); font-family: var(--sans); font-weight: 400; }
+  .cat-card-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+  .progress-bar-track { margin-top: 12px; background: var(--line); border-radius: 999px; height: 5px; overflow: hidden; }
+  .progress-bar-fill { background: var(--ink); height: 100%; border-radius: 999px; transition: width 0.7s; }
+
+  /* ── LOW STOCK WARNING BOX ── */
+  .low-stock-box { background: var(--orangeBg); border: 1px solid var(--orangeBorder); border-radius: 14px; padding: 16px 18px; }
+  .low-stock-title { font-weight: 700; color: var(--orange); margin-bottom: 10px; display: flex; align-items: center; gap: 7px; font-size: 0.9rem; }
+  .low-stock-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .low-stock-chip { background: var(--white); border: 1px solid var(--orangeBorder); border-radius: 8px; padding: 7px 12px; font-size: 0.8rem; }
+  .low-stock-chip strong { font-weight: 600; color: var(--ink); }
+  .low-stock-chip em { color: var(--red); font-weight: 700; font-style: normal; margin-left: 7px; }
+
+  /* ── SEARCH / FILTER ROW ── */
+  .filter-row { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .search-wrap { position: relative; flex: 1 1 180px; }
+  .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--subtle); pointer-events: none; }
+  .search-wrap input { padding-left: 36px; }
+  .input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--line2); border-radius: 10px; font-size: 0.9rem; color: var(--ink); background: var(--white); outline: none; font-family: var(--sans); }
+  .input:focus { border-color: var(--accent); }
+  .select-cat { width: auto; flex-shrink: 0; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394a3b8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; cursor: pointer; }
+
+  /* ── TABLE ── */
+  .table-wrap { background: var(--white); border-radius: 14px; border: 1px solid var(--line); overflow: hidden; box-shadow: 0 1px 4px rgba(15,23,42,0.05); }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 600px; }
+  thead tr { background: var(--surface); border-bottom: 1px solid var(--line); }
+  th { padding: 12px 16px; text-align: left; font-weight: 700; color: var(--muted); font-size: 0.7rem; letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--surface); cursor: default; transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface); }
+  td { padding: 13px 16px; }
+  td.td-name { font-weight: 600; color: var(--ink); }
+  td.td-sku { color: var(--muted); font-family: monospace; font-size: 0.8rem; }
+  td.td-loc { color: var(--muted); }
+  td.td-date { color: var(--subtle); font-size: 0.78rem; }
+  .table-empty { padding: 32px; text-align: center; color: var(--subtle); }
+  .count-hint { margin-top: 10px; color: var(--subtle); font-size: 0.74rem; text-align: right; }
+
+  /* ── BADGES / CHIPS ── */
+  .chip { border-radius: 999px; padding: 3px 10px; font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+  .chip-equipment { background: var(--blueBg); color: var(--blue); }
+  .chip-goods { background: var(--greenBg); color: #15803d; }
+  .chip-cat3 { background: #fdf4ff; color: #7e22ce; }
+  .chip-cat4 { background: #fff7ed; color: #c2410c; }
+  .chip-cat5 { background: #f0fdfa; color: #0f766e; }
+  .chip-cat6 { background: #fefce8; color: #a16207; }
+
+  /* ── CATEGORY MANAGER (in Buy panel) ── */
+  .cat-manager { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
+  .cat-manager-title { font-weight: 700; color: var(--ink); font-size: 0.88rem; margin-bottom: 14px; display: flex; align-items: center; gap: 7px; }
+  .cat-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+  .cat-list-item { display: flex; align-items: center; gap: 8px; background: var(--surface); border-radius: 8px; padding: 8px 12px; border: 1px solid var(--line); }
+  .cat-list-name { flex: 1; font-size: 0.85rem; color: var(--ink); font-weight: 500; }
+  .cat-list-count { font-size: 0.72rem; color: var(--subtle); margin-right: 6px; }
+  .cat-list-del { background: var(--redBg); border: none; border-radius: 6px; padding: 5px 7px; cursor: pointer; color: var(--red); display: flex; align-items: center; flex-shrink: 0; }
+  .cat-list-del:hover { background: #fecaca; }
+  .cat-list-del:disabled { opacity: 0.35; cursor: not-allowed; }
+  .cat-add-row { display: flex; gap: 8px; }
+  .cat-add-row input { flex: 1; }
+  .btn-cat-add { background: var(--ink); color: #fff; border: none; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 0.84rem; cursor: pointer; white-space: nowrap; font-family: var(--sans); }
+  .btn-cat-add:hover { background: #1e293b; }
+  .qty-cell.low-qty { color: var(--red); }
+  .qty-cell.ok-qty { color: var(--ink); }
+  .qty-unit { font-weight: 400; color: var(--subtle); }
+  .low-tag { margin-left: 5px; font-size: 0.65rem; background: var(--redBg); color: var(--red); border-radius: 4px; padding: 1px 5px; font-weight: 700; }
+
+  /* ── MOBILE CARDS ── */
+  .card-list { display: flex; flex-direction: column; gap: 10px; }
+  .item-card { background: var(--white); border-radius: 14px; border: 1px solid var(--line); padding: 16px; box-shadow: 0 1px 4px rgba(15,23,42,0.05); }
+  .item-card.low { border: 1.5px solid var(--redBorder); }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .card-name { font-weight: 700; color: var(--ink); font-size: 0.95rem; margin-bottom: 3px; }
+  .card-sku { font-size: 0.72rem; color: var(--subtle); font-family: monospace; }
+  .card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .card-qty { font-weight: 700; font-size: 0.88rem; }
+  .card-qty.low { color: var(--red); }
+  .card-loc { font-size: 0.72rem; color: var(--subtle); }
+  .card-date { font-size: 0.72rem; color: var(--subtle); }
+
+  /* ── ALERTS PAGE ── */
+  .all-good-box { background: var(--greenBg); border: 1px solid var(--greenBorder); border-radius: 14px; padding: 40px 20px; text-align: center; }
+  .all-good-emoji { font-size: 2.5rem; margin-bottom: 12px; }
+  .all-good-title { font-weight: 700; color: #15803d; font-size: 1.1rem; }
+  .all-good-sub { color: #4ade80; margin-top: 6px; font-size: 0.84rem; }
+  .alert-warning-bar { background: var(--orangeBg); border: 1px solid var(--orangeBorder); border-radius: 10px; padding: 12px 16px; font-size: 0.84rem; color: var(--orange); font-weight: 600; margin-bottom: 10px; }
+  .alert-item { background: var(--white); border-radius: 14px; border: 1.5px solid var(--redBorder); padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .alert-item-info { min-width: 0; }
+  .alert-item-name { font-weight: 700; color: var(--ink); margin-bottom: 3px; font-size: 0.95rem; }
+  .alert-item-meta { font-size: 0.75rem; color: var(--subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .alert-qty-num { font-size: 1.5rem; font-weight: 800; color: var(--red); font-family: var(--serif); }
+  .alert-qty-unit { font-size: 0.7rem; color: var(--subtle); }
+
+  /* ── REPORTS PAGE ── */
+  .report-card { background: var(--white); border-radius: 14px; border: 1px solid var(--line); padding: 20px; box-shadow: 0 1px 4px rgba(15,23,42,0.05); margin-bottom: 16px; }
+  .report-card-title { font-weight: 700; color: var(--ink); margin-bottom: 14px; font-family: var(--serif); font-size: 1rem; }
+  .report-bar-row { margin-bottom: 14px; }
+  .report-bar-label { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.82rem; }
+  .report-bar-cat { font-weight: 600; color: var(--ink2); }
+  .report-bar-qty { color: var(--muted); }
+  .report-progress-track { background: var(--line); border-radius: 999px; height: 7px; overflow: hidden; }
+  .report-progress-fill { background: var(--ink); height: 100%; border-radius: 999px; transition: width 0.7s; }
+  .summary-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--surface); font-size: 0.84rem; }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-key { color: var(--muted); }
+  .summary-val { font-weight: 700; color: var(--ink); }
+  .top-item-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--surface); }
+  .top-item-row:last-child { border-bottom: none; }
+  .top-rank { font-size: 0.75rem; font-weight: 700; color: var(--line2); width: 22px; flex-shrink: 0; }
+  .top-name { flex: 1; font-weight: 600; color: var(--ink); font-size: 0.84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .top-qty { font-weight: 700; color: var(--ink); flex-shrink: 0; }
+  .top-qty-unit { font-weight: 400; color: var(--subtle); font-size: 0.76rem; }
+
+  /* ── BUY / SELL ── */
+  .txn-tabs { display: flex; gap: 0; margin-bottom: 20px; background: var(--white); border-radius: 12px; border: 1px solid var(--line); overflow: hidden; }
+  .txn-tab { flex: 1; padding: 11px 0; font-weight: 700; font-size: 0.85rem; border: none; cursor: pointer; background: none; transition: all 0.15s; color: var(--muted); }
+  .txn-tab.active-buy { background: var(--greenBg); color: #15803d; }
+  .txn-tab.active-sell { background: var(--redBg); color: #dc2626; }
+  .txn-tab:not(.active-buy):not(.active-sell):hover { background: var(--surface); }
+  .txn-panel { display: none; }
+  .txn-panel.active { display: block; }
+  .txn-form-card { background: var(--white); border-radius: 14px; border: 1px solid var(--line); padding: 22px; box-shadow: 0 1px 4px rgba(15,23,42,0.05); margin-bottom: 20px; }
+  .txn-form-title { font-weight: 700; font-size: 1rem; font-family: var(--serif); color: var(--ink); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .btn-buy { flex: 1; padding: 12px; background: var(--green); border: none; border-radius: 10px; font-weight: 700; cursor: pointer; color: #fff; font-size: 0.9rem; font-family: var(--sans); }
+  .btn-sell { flex: 1; padding: 12px; background: var(--red); border: none; border-radius: 10px; font-weight: 700; cursor: pointer; color: #fff; font-size: 0.9rem; font-family: var(--sans); }
+  .txn-history-card { background: var(--white); border-radius: 14px; border: 1px solid var(--line); overflow: hidden; box-shadow: 0 1px 4px rgba(15,23,42,0.05); }
+  .txn-history-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .txn-history-title { font-weight: 700; font-size: 0.95rem; font-family: var(--serif); color: var(--ink); }
+  .txn-filter-row { display: flex; gap: 8px; align-items: center; }
+  .txn-empty { padding: 36px; text-align: center; color: var(--subtle); font-size: 0.88rem; }
+  .txn-row { display: flex; align-items: center; padding: 13px 20px; border-bottom: 1px solid var(--surface); gap: 14px; transition: background 0.1s; }
+  .txn-row:last-child { border-bottom: none; }
+  .txn-row:hover { background: var(--surface); }
+  .txn-badge { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.7rem; font-weight: 800; }
+  .txn-badge.buy { background: var(--greenBg); color: #15803d; }
+  .txn-badge.sell { background: var(--redBg); color: #dc2626; }
+  .txn-info { flex: 1; min-width: 0; }
+  .txn-name { font-weight: 600; color: var(--ink); font-size: 0.88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .txn-meta { font-size: 0.72rem; color: var(--subtle); margin-top: 2px; }
+  .txn-qty-col { text-align: right; flex-shrink: 0; }
+  .txn-qty-num { font-weight: 700; font-size: 0.95rem; }
+  .txn-qty-num.buy { color: #15803d; }
+  .txn-qty-num.sell { color: #dc2626; }
+  .txn-price { font-size: 0.72rem; color: var(--subtle); margin-top: 2px; }
+  .txn-total-col { text-align: right; flex-shrink: 0; min-width: 80px; }
+  .txn-total-val { font-weight: 700; color: var(--ink); font-size: 0.88rem; }
+  .txn-total-label { font-size: 0.68rem; color: var(--subtle); margin-top: 1px; }
+  .profit-summary { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .profit-card { background: var(--white); border-radius: 14px; border: 1px solid var(--line); padding: 16px 20px; flex: 1 1 120px; box-shadow: 0 1px 4px rgba(15,23,42,0.05); }
+  .profit-label { font-size: 0.67rem; font-weight: 700; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px; }
+  .profit-value { font-size: 1.4rem; font-weight: 800; font-family: var(--serif); line-height: 1; }
+  .profit-value.green { color: var(--green); }
+  .profit-value.red { color: var(--red); }
+  .profit-value.ink { color: var(--ink); }
+  .stock-preview { background: var(--surface); border-radius: 8px; padding: 10px 13px; margin-bottom: 14px; font-size: 0.82rem; color: var(--ink3); display: none; }
+  .stock-preview strong { color: var(--ink); }
+  .stock-preview.show { display: block; }
+  .stock-preview.warn { background: var(--orangeBg); border: 1px solid var(--orangeBorder); color: var(--orange); }
+  .stock-preview.err { background: var(--redBg); border: 1px solid var(--redBorder); color: var(--red); }
+  .txn-scroll { max-height: 440px; overflow-y: auto; }
+  .btn-clear-txn { background: var(--redBg); border: 1px solid var(--redBorder); color: var(--red); border-radius: 8px; padding: 6px 12px; font-size: 0.75rem; font-weight: 700; cursor: pointer; font-family: var(--sans); }
+
+  /* ── MODAL ── */
+  #modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 1000; align-items: flex-end; justify-content: center; padding: 0; }
+  #modal-overlay.open { display: flex; }
+  .modal-box { background: var(--white); border-radius: 20px 20px 0 0; width: 100%; max-width: 560px; box-shadow: 0 -8px 40px rgba(15,23,42,0.18); max-height: 90vh; overflow-y: auto; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 14px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--white); z-index: 1; }
+  .modal-title { font-weight: 700; font-size: 1rem; color: var(--ink); font-family: var(--serif); }
+  .modal-close { background: var(--line); border: none; cursor: pointer; color: var(--muted); padding: 6px; border-radius: 8px; display: flex; align-items: center; }
+  .modal-body { padding: 20px; }
+  .form-group { margin-bottom: 14px; }
+  .form-row { display: flex; gap: 10px; margin-bottom: 14px; }
+  .form-row .form-group { flex: 1; margin-bottom: 0; }
+  label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .form-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .btn-cancel { flex: 1; padding: 12px; background: var(--line); border: none; border-radius: 10px; font-weight: 700; cursor: pointer; color: var(--ink3); font-size: 0.9rem; font-family: var(--sans); }
+  .btn-save { flex: 1; padding: 12px; background: var(--ink); border: none; border-radius: 10px; font-weight: 700; cursor: pointer; color: #fff; font-size: 0.9rem; font-family: var(--sans); }
+  .btn-confirm-del { flex: 1; padding: 12px; background: var(--red); border: none; border-radius: 10px; font-weight: 700; cursor: pointer; color: #fff; font-size: 0.9rem; font-family: var(--sans); }
+  .del-confirm-text { color: var(--ink3); font-size: 0.88rem; margin: 0 0 20px; line-height: 1.6; }
+
+  /* ── TOAST ── */
+  #toast { display: none; position: fixed; right: 16px; bottom: 24px; border-radius: 12px; padding: 13px 18px; font-weight: 700; font-size: 0.85rem; box-shadow: 0 4px 24px rgba(15,23,42,0.14); z-index: 3000; animation: fadeUp 0.25s ease; }
+  #toast.success { background: var(--greenBg); border: 1px solid var(--greenBorder); color: #15803d; }
+  #toast.warn { background: var(--redBg); border: 1px solid var(--redBorder); color: #dc2626; }
+
+  /* ── SELECT OPTION SEPARATOR ── */
+  option.separator { color: var(--subtle); font-weight: 400; }
+
+  /* ── VIEWS ── */
+  .view { display: none; }
+  .view.active { display: block; }
+  #view-alerts .alert-list { display: flex; flex-direction: column; gap: 10px; }
+
+  /* ── USER MANAGEMENT ── */
+  .user-card { background: var(--white); border-radius: 14px; border: 1px solid var(--line); padding: 16px 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 1px 4px rgba(15,23,42,0.05); }
+  .user-avatar { width: 42px; height: 42px; border-radius: 12px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; flex-shrink: 0; font-family: var(--serif); }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-weight: 700; color: var(--ink); font-size: 0.92rem; }
+  .user-username { font-size: 0.75rem; color: var(--muted); font-family: monospace; margin-top: 2px; }
+  .user-role-badge { font-size: 0.65rem; font-weight: 700; border-radius: 999px; padding: 2px 9px; margin-top: 4px; display: inline-block; }
+  .role-admin { background: #fef3c7; color: #92400e; }
+  .role-staff { background: var(--blueBg); color: var(--blue); }
+  .user-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .user-list { display: flex; flex-direction: column; gap: 10px; }
+  .user-you-tag { font-size: 0.65rem; background: var(--greenBg); color: #15803d; border-radius: 999px; padding: 2px 8px; font-weight: 700; margin-left: 6px; }
+
+  /* ── CURRENT USER IN SIDEBAR ── */
+  .sidebar-user { padding: 14px 16px 0; border-top: 1px solid rgba(255,255,255,0.06); margin-top: auto; }
+  .sidebar-user-row { display: flex; align-items: center; gap: 10px; }
+  .sidebar-user-avatar { width: 32px; height: 32px; border-radius: 9px; background: var(--accent); color: var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; flex-shrink: 0; }
+  .sidebar-user-info { flex: 1; min-width: 0; }
+  .sidebar-user-name { font-size: 0.8rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar-user-role { font-size: 0.62rem; color: #475569; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; }
+  .btn-logout { background: none; border: none; cursor: pointer; color: #475569; padding: 5px; border-radius: 7px; display: flex; align-items: center; }
+  .btn-logout:hover { color: var(--red); background: rgba(239,68,68,0.1); }
+
+  /* ── CHANGE PASSWORD LINK ── */
+  .change-pw-link { font-size: 0.7rem; color: #475569; cursor: pointer; margin-top: 5px; display: inline-block; }
+  .change-pw-link:hover { color: var(--accent); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes slideIn { from { transform:translateX(-100%); } to { transform:translateX(0); } }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 767px) {
+    body { flex-direction: column; }
+    #sidebar { display: none; }
+    #mobile-header { display: flex; }
+    #mobile-nav { display: flex; }
+    #main { padding: 16px 14px 90px; }
+    .page-header { display: none; }
+    #toast { left: 16px; right: 16px; bottom: 80px; text-align: center; }
+    .form-row { flex-direction: column; }
+  }
+  @media (min-width: 768px) {
+    #mobile-header { display: none; }
+    #mobile-nav { display: none; }
+    .mobile-page-header { display: none; }
+    #mobile-sidebar-overlay { display: none !important; }
+  }
+</style>
+
+<!-- PWA Manifest (inline data URI) -->
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Mickey%20System%22%2C%22short_name%22%3A%22Mickey%22%2C%22description%22%3A%22Link%20Technology%20Ltd%20%E2%80%94%20Private%20Inventory%20System%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%2C%22orientation%22%3A%22any%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%200%20192%20192'%253E%253Crect%2520width%3D'192'%2520height%3D'192'%2520rx%3D'40'%2520fill%3D'%2338bdf8'%2F%253E%253Crect%2520x%3D'56'%2520y%3D'72'%2520width%3D'80'%2520height%3D'72'%2520rx%3D'8'%2520fill%3D'none'%2520stroke%3D'%230f172a'%2520stroke-width%3D'10'%2F%253E%253Cpath%2520d%3D'M72%2072V60a24%2024%200%200%201%2048%200v12'%2520fill%3D'none'%2520stroke%3D'%230f172a'%2520stroke-width%3D'10'%2520stroke-linecap%3D'round'%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mickey System">
+<meta name="theme-color" content="#0f172a">
+
+<style>
+  /* ── OFFLINE BANNER ── */
+  #offline-banner {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 99999;
+    background: #c2410c; color: #fff;
+    padding: 10px 16px;
+    font-size: 0.78rem; font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.03em;
+    animation: fadeUp 0.25s ease;
+  }
+  #offline-banner.show { display: block; }
+
+  /* ── INSTALL PROMPT ── */
+  #install-prompt {
+    display: none;
+    position: fixed; bottom: 80px; left: 16px; right: 16px; z-index: 9998;
+    background: #1e293b; border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 16px; padding: 16px 18px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    animation: fadeUp 0.3s ease;
+    max-width: 420px; margin: 0 auto;
+  }
+  #install-prompt.show { display: block; }
+  .install-prompt-title { color: #fff; font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+  .install-prompt-sub { color: #64748b; font-size: 0.78rem; margin-bottom: 14px; }
+  .install-prompt-actions { display: flex; gap: 10px; }
+  .btn-install { flex: 1; padding: 10px; background: #38bdf8; border: none; border-radius: 10px; font-weight: 700; font-size: 0.85rem; cursor: pointer; color: #0f172a; font-family: var(--sans); }
+  .btn-install-dismiss { padding: 10px 14px; background: rgba(255,255,255,0.07); border: none; border-radius: 10px; font-weight: 600; font-size: 0.85rem; cursor: pointer; color: #64748b; font-family: var(--sans); }
+
+  @media (min-width: 768px) {
+    #install-prompt { bottom: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- OFFLINE BANNER -->
+<div id="offline-banner">
+  ⚡ You're offline — Mickey System is running from cache. All changes are saved locally.
+</div>
+
+<!-- INSTALL PROMPT -->
+<div id="install-prompt">
+  <div class="install-prompt-title">📲 Install Mickey System</div>
+  <div class="install-prompt-sub">Add to your home screen for quick offline access.</div>
+  <div class="install-prompt-actions">
+    <button class="btn-install" onclick="doInstall()">Install App</button>
+    <button class="btn-install-dismiss" onclick="dismissInstall()">Not now</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ LOGIN SCREEN ═══════════════════ -->
+<div id="login-screen">
+  <!-- Animated background -->
+  <div class="login-bg"></div>
+  <div class="login-orb login-orb-1"></div>
+  <div class="login-orb login-orb-2"></div>
+
+  <!-- Left brand panel (desktop) -->
+  <div class="login-brand">
+    <div class="login-brand-logo">
+      <div class="login-brand-icon">
+        <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#07101e" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0110 0v4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="login-brand-name">Mickey System</div>
+        <div class="login-brand-tag">Link Technology Ltd</div>
+      </div>
+    </div>
+
+    <div class="login-brand-hero">
+      <div class="login-brand-headline">
+        Inventory<br>
+        <em>Intelligence,</em><br>
+        Simplified.
+      </div>
+      <div class="login-brand-desc">
+        Manage stock, track transactions, and generate reports — all from one private, offline-capable platform built for your business.
+      </div>
+    </div>
+
+    <div class="login-brand-stats">
+      <div class="login-stat-item">
+        <div class="login-stat-val">100%</div>
+        <div class="login-stat-label">Offline Ready</div>
+      </div>
+      <div class="login-stat-item">
+        <div class="login-stat-val">₦</div>
+        <div class="login-stat-label">Naira Native</div>
+      </div>
+      <div class="login-stat-item">
+        <div class="login-stat-val">Real-time</div>
+        <div class="login-stat-label">Stock Alerts</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="login-panel">
+    <div class="login-card" id="login-card">
+
+      <!-- Mobile brand -->
+      <div class="login-mobile-brand">
+        <div class="login-mobile-icon">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#07101e" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0110 0v4"/>
+          </svg>
+        </div>
+        <div class="login-mobile-name">Mickey System</div>
+      </div>
+
+      <div class="login-greeting">Welcome back</div>
+      <div class="login-sub">Sign in to access your inventory dashboard</div>
+
+      <div class="login-field">
+        <label class="login-label">Username</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <input class="login-input" id="login-user" type="text" placeholder="Enter your username"
+            autocomplete="username" onkeydown="loginKeydown(event)"/>
+        </div>
+      </div>
+
+      <div class="login-field">
+        <label class="login-label">Password</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
+            </svg>
+          </span>
+          <input class="login-input" id="login-pass" type="password" placeholder="Enter your password"
+            autocomplete="current-password" onkeydown="loginKeydown(event)"/>
+          <button class="pw-toggle" onclick="togglePassword()" tabindex="-1" title="Show / hide password">
+            <svg id="eye-open" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg id="eye-closed" width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="display:none">
+              <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
+        </div>
+        <div class="login-error" id="login-error">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Incorrect username or password. Try again.
+        </div>
+      </div>
+
+      <button class="login-btn" onclick="attemptLogin()">Sign In</button>
+
+      <div class="login-footer">
+        <span class="login-footer-dot"></span>
+        <span class="login-footer-text">Secured · Private Inventory System · Link Technology Ltd</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- ═══════════════════ DESKTOP SIDEBAR ═══════════════════ -->
+  <aside id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-name">Mickey System</div>
+      <div class="sidebar-brand-sub">Link Technology Ltd</div>
+    </div>
+    <nav id="desktop-nav">
+      <button class="nav-btn active" data-view="dashboard" onclick="navigateTo('dashboard')">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-btn" data-view="inventory" onclick="navigateTo('inventory')">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M20 7H4a1 1 0 00-1 1v11a1 1 0 001 1h16a1 1 0 001-1V8a1 1 0 00-1-1z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+        <span class="nav-label">Inventory</span>
+      </button>
+      <button class="nav-btn" data-view="alerts" onclick="navigateTo('alerts')">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span class="nav-label">Alerts</span>
+        <span class="badge" id="desktop-alert-badge" style="display:none"></span>
+      </button>
+      <button class="nav-btn" data-view="buysell" onclick="navigateTo('buysell')">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="nav-label">Buy / Sell</span>
+      </button>
+      <button class="nav-btn" data-view="reports" onclick="navigateTo('reports')">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+        <span class="nav-label">Reports</span>
+      </button>
+      <button class="nav-btn" id="nav-users-btn" data-view="users" onclick="navigateTo('users')" style="display:none">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        <span class="nav-label">Users</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-label">Cloud Sync</div>
+      <div class="sync-row"><span class="sync-dot"></span><span class="sync-text">Connected</span></div>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-user-row">
+        <div class="sidebar-user-avatar" id="sidebar-avatar">M</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebar-username">—</div>
+          <div class="sidebar-user-role" id="sidebar-role">—</div>
+          <span class="change-pw-link" onclick="openChangePw()">Change password</span>
+        </div>
+        <button class="btn-logout" onclick="doLogout()" title="Sign out">
+          <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════ MOBILE HEADER ═══════════════════ -->
+  <header id="mobile-header">
+    <div>
+      <div class="mh-brand-name">Mickey System</div>
+      <div class="mh-brand-sub">Link Technology Ltd</div>
+    </div>
+    <div class="mh-actions">
+      <button id="mobile-add-btn" class="btn-add-mobile" onclick="openAdd()" style="display:none">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <div class="mh-live"><span class="mh-live-dot"></span><span class="mh-live-text">Live</span></div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════ MOBILE SIDEBAR OVERLAY ═══════════════════ -->
+  <div id="mobile-sidebar-overlay">
+    <div id="mobile-sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+    <div id="mobile-sidebar-panel">
+      <div style="padding:0 20px 28px">
+        <div class="mob-sidebar-brand-name">Mickey System</div>
+        <div class="mob-sidebar-brand-sub">Link Technology Ltd</div>
+      </div>
+      <button class="mob-nav-btn active" data-view="dashboard" onclick="navigateTo('dashboard')">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="nav-label" style="flex:1">Dashboard</span>
+      </button>
+      <button class="mob-nav-btn" data-view="inventory" onclick="navigateTo('inventory')">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M20 7H4a1 1 0 00-1 1v11a1 1 0 001 1h16a1 1 0 001-1V8a1 1 0 00-1-1z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+        <span class="nav-label" style="flex:1">Inventory</span>
+      </button>
+      <button class="mob-nav-btn" data-view="alerts" onclick="navigateTo('alerts')">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span class="nav-label" style="flex:1">Alerts</span>
+        <span class="badge mob-alert-badge" style="display:none"></span>
+      </button>
+      <button class="mob-nav-btn" data-view="buysell" onclick="navigateTo('buysell')">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="nav-label" style="flex:1">Buy / Sell</span>
+      </button>
+      <button class="mob-nav-btn" data-view="reports" onclick="navigateTo('reports')">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+        <span class="nav-label" style="flex:1">Reports</span>
+      </button>
+      <button class="mob-nav-btn" id="mob-nav-users-btn" data-view="users" onclick="navigateTo('users')" style="display:none">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        <span class="nav-label" style="flex:1">Users</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+  <main id="main">
+
+    <!-- Desktop page header -->
+    <div class="page-header" id="desktop-page-header">
+      <div>
+        <h1 class="page-title" id="desktop-page-title">Dashboard</h1>
+        <div class="page-date" id="desktop-page-date"></div>
+      </div>
+      <button class="btn-add" id="desktop-add-btn" onclick="openAdd()" style="display:none">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Item
+      </button>
+    </div>
+    <div class="mobile-page-header">
+      <h1 class="mobile-page-title" id="mobile-page-title">Dashboard</h1>
+      <div class="mobile-page-date" id="mobile-page-date"></div>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div id="view-dashboard" class="view active">
+      <div class="stat-row" id="stat-row"></div>
+      <div class="cat-row" id="cat-row"></div>
+      <div id="low-stock-box-dash"></div>
+    </div>
+
+    <!-- ── INVENTORY ── -->
+    <div id="view-inventory" class="view">
+      <div class="filter-row">
+        <div class="search-wrap">
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="input" id="search-input" placeholder="Search name or SKU…" oninput="renderInventory()"/>
+        </div>
+        <select class="input select-cat" id="filter-cat" onchange="renderInventory()">
+          <option value="All">All Categories</option>
+          <option value="" class="separator" disabled>———</option>
+        </select>
+      </div>
+      <!-- Desktop table -->
+      <div class="table-wrap" id="desktop-table" style="display:none">
+        <div class="table-scroll">
+          <table>
+            <thead><tr>
+              <th>Name</th><th>SKU</th><th>Category</th><th>Quantity</th><th>Location</th><th>Last Updated</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Mobile cards -->
+      <div class="card-list" id="mobile-cards" style="display:none"></div>
+      <div class="count-hint" id="count-hint"></div>
+    </div>
+
+    <!-- ── ALERTS ── -->
+    <div id="view-alerts" class="view">
+      <div id="alerts-content"></div>
+    </div>
+
+    <!-- ── BUY / SELL ── -->
+    <div id="view-buysell" class="view">
+      <!-- Profit summary row -->
+      <div class="profit-summary" id="buysell-summary"></div>
+
+      <!-- Tabs -->
+      <div class="txn-tabs">
+        <button class="txn-tab active-buy" id="tab-buy" onclick="switchTxnTab('buy')">
+          🛒 Buy Stock
+        </button>
+        <button class="txn-tab" id="tab-sell" onclick="switchTxnTab('sell')">
+          💰 Sell Stock
+        </button>
+        <button class="txn-tab" id="tab-history" onclick="switchTxnTab('history')">
+          📋 History
+        </button>
+      </div>
+
+      <!-- BUY panel -->
+      <div class="txn-panel active" id="panel-buy">
+
+        <!-- ── Add New Item shortcut ── -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div style="font-size:0.8rem;color:var(--muted);">Need to add a new item to inventory first?</div>
+          <button class="btn-add" onclick="openAdd()" style="padding:9px 16px;font-size:0.82rem;">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add New Item
+          </button>
+        </div>
+
+        <!-- ── Category Manager ── -->
+        <div class="cat-manager">
+          <div class="cat-manager-title">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
+            Manage Categories
+          </div>
+          <div class="cat-list" id="cat-manager-list"></div>
+          <div class="cat-add-row">
+            <input class="input" id="new-cat-input" placeholder="New category name…" onkeydown="if(event.key==='Enter')addCategory()"/>
+            <button class="btn-cat-add" onclick="addCategory()">+ Add</button>
+          </div>
+        </div>
+
+        <div class="txn-form-card">
+          <div class="txn-form-title">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+            Record a Purchase
+          </div>
+          <div class="form-group">
+            <label>Select Item *</label>
+            <select class="input select-cat" id="buy-item" onchange="onBuyItemChange()" style="width:100%">
+              <option value="">— Choose item —</option>
+            </select>
+          </div>
+          <div id="buy-stock-preview" class="stock-preview"></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Quantity *</label>
+              <input class="input" id="buy-qty" type="number" min="1" inputmode="numeric" placeholder="0" oninput="updateBuyTotal()"/>
+            </div>
+            <div class="form-group">
+              <label>Unit Cost (₦)</label>
+              <input class="input" id="buy-unit-cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" oninput="updateBuyTotal()"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Supplier / Reference</label>
+              <input class="input" id="buy-supplier" placeholder="e.g. Dell Inc."/>
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input class="input" id="buy-date" type="date"/>
+            </div>
+          </div>
+          <div id="buy-total-preview" style="display:none;background:var(--greenBg);border:1px solid var(--greenBorder);border-radius:8px;padding:10px 13px;font-size:0.84rem;color:#15803d;font-weight:700;margin-bottom:14px;">
+            Total Cost: <span id="buy-total-val">₦0.00</span>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <input class="input" id="buy-notes" placeholder="Optional notes…"/>
+          </div>
+          <div class="form-actions">
+            <button class="btn-cancel" onclick="resetBuyForm()">Clear</button>
+            <button class="btn-buy" onclick="handleBuy()">Confirm Purchase</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SELL panel -->
+      <div class="txn-panel" id="panel-sell">
+        <div class="txn-form-card">
+          <div class="txn-form-title">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            Record a Sale
+          </div>
+          <div class="form-group">
+            <label>Select Item *</label>
+            <select class="input select-cat" id="sell-item" onchange="onSellItemChange()" style="width:100%">
+              <option value="">— Choose item —</option>
+            </select>
+          </div>
+          <div id="sell-stock-preview" class="stock-preview"></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Quantity *</label>
+              <input class="input" id="sell-qty" type="number" min="1" inputmode="numeric" placeholder="0" oninput="updateSellTotal()"/>
+            </div>
+            <div class="form-group">
+              <label>Sell Price / Unit (₦)</label>
+              <input class="input" id="sell-unit-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" oninput="updateSellTotal()"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Customer / Reference</label>
+              <input class="input" id="sell-customer" placeholder="e.g. Acme Corp"/>
+            </div>
+            <div class="form-group">
+              <label>Date</label>
+              <input class="input" id="sell-date" type="date"/>
+            </div>
+          </div>
+          <div id="sell-total-preview" style="display:none;background:var(--redBg);border:1px solid var(--redBorder);border-radius:8px;padding:10px 13px;font-size:0.84rem;color:#dc2626;font-weight:700;margin-bottom:14px;">
+            Total Revenue: <span id="sell-total-val">₦0.00</span>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <input class="input" id="sell-notes" placeholder="Optional notes…"/>
+          </div>
+          <div class="form-actions">
+            <button class="btn-cancel" onclick="resetSellForm()">Clear</button>
+            <button class="btn-sell" onclick="handleSell()">Confirm Sale</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY panel -->
+      <div class="txn-panel" id="panel-history">
+        <div class="txn-history-card">
+          <div class="txn-history-header">
+            <div class="txn-history-title">Transaction History</div>
+            <div class="txn-filter-row">
+              <select class="input select-cat" id="txn-filter" onchange="renderTransactions()" style="font-size:0.8rem;padding:7px 28px 7px 10px">
+                <option value="all">All</option>
+                <option value="buy">Purchases</option>
+                <option value="sell">Sales</option>
+              </select>
+              <button class="btn-clear-txn" onclick="confirmClearTransactions()">Clear All</button>
+            </div>
+          </div>
+          <div class="txn-scroll" id="txn-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REPORTS ── -->
+    <div id="view-reports" class="view">
+      <div class="report-card">
+        <div class="report-card-title">Stock by Category</div>
+        <div id="report-cat-bars"></div>
+      </div>
+      <div class="report-card">
+        <div class="report-card-title">Inventory Summary</div>
+        <div id="report-summary"></div>
+      </div>
+      <div class="report-card">
+        <div class="report-card-title">Top 5 Items by Quantity</div>
+        <div id="report-top5"></div>
+      </div>
+    </div>
+
+    <!-- ── USERS ── -->
+    <div id="view-users" class="view">
+      <div id="users-content"></div>
+    </div>
+
+  </main>
+  <nav id="mobile-nav">
+    <button class="mnav-btn active" data-view="dashboard" onclick="navigateTo('dashboard')">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span class="label">Dashboard</span>
+    </button>
+    <button class="mnav-btn" data-view="inventory" onclick="navigateTo('inventory')">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M20 7H4a1 1 0 00-1 1v11a1 1 0 001 1h16a1 1 0 001-1V8a1 1 0 00-1-1z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+      <span class="label">Inventory</span>
+    </button>
+    <button class="mnav-btn" data-view="alerts" onclick="navigateTo('alerts')">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span class="label">Alerts</span>
+      <span class="mbadge" id="mobile-nav-badge"></span>
+    </button>
+    <button class="mnav-btn" data-view="buysell" onclick="navigateTo('buysell')">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="label">Buy/Sell</span>
+    </button>
+    <button class="mnav-btn" data-view="reports" onclick="navigateTo('reports')">
+      <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+      <span class="label">Reports</span>
+    </button>
+  </nav>
+
+  <!-- ═══════════════════ MODAL ═══════════════════ -->
+  <div id="modal-overlay" onclick="handleOverlayClick(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-title">Add New Item</span>
+        <button class="modal-close" onclick="closeModal()">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ TOAST ═══════════════════ -->
+  <div id="toast"></div>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const CATEGORIES_KEY = 'mickey_categories_v1';
+const DEFAULT_CATEGORIES = ["Products / Goods", "Equipment / Assets"];
+function loadCategories() {
+  try { const s = localStorage.getItem(CATEGORIES_KEY); return s ? JSON.parse(s) : [...DEFAULT_CATEGORIES]; } catch { return [...DEFAULT_CATEGORIES]; }
+}
+function saveCategories() {
+  try { localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories)); } catch {}
+}
+let categories = loadCategories();
+const LOW_STOCK_THRESHOLD = 10;
+const STORAGE_KEY = "mickey_inventory_items_v2";
+
+const initialItems = [
+  { id:1, name:"Laptop Dell XPS", category:"Equipment / Assets", sku:"EQ-001", quantity:12, unit:"pcs", location:"Warehouse A", lastUpdated:"2026-05-20" },
+  { id:2, name:"Network Switch 24-Port", category:"Equipment / Assets", sku:"EQ-002", quantity:5, unit:"pcs", location:"Warehouse B", lastUpdated:"2026-05-22" },
+  { id:3, name:"USB-C Cables", category:"Products / Goods", sku:"PG-001", quantity:80, unit:"pcs", location:"Shelf C1", lastUpdated:"2026-05-18" },
+  { id:4, name:"Wireless Mouse", category:"Products / Goods", sku:"PG-002", quantity:7, unit:"pcs", location:"Shelf C2", lastUpdated:"2026-05-21" },
+  { id:5, name:"Server Rack Cabinet", category:"Equipment / Assets", sku:"EQ-003", quantity:3, unit:"pcs", location:"Warehouse A", lastUpdated:"2026-05-15" },
+  { id:6, name:"Ethernet RJ45 Keystone", category:"Products / Goods", sku:"PG-003", quantity:200, unit:"pcs", location:"Shelf D1", lastUpdated:"2026-05-23" },
+  { id:7, name:"HDMI 2.1 Cables", category:"Products / Goods", sku:"PG-004", quantity:4, unit:"pcs", location:"Shelf C3", lastUpdated:"2026-05-24" },
+];
+
+function loadItems() {
+  try { const s = localStorage.getItem(STORAGE_KEY); return s ? JSON.parse(s) : initialItems; } catch { return initialItems; }
+}
+function saveItems() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch {}
+}
+
+let items = loadItems();
+let nextId = Math.max(...items.map(i => i.id)) + 1;
+let currentView = "dashboard";
+let modalMode = null; // 'add' | 'edit' | 'delete'
+let selectedItem = null;
+let toastTimer = null;
+
+// ── TRANSACTIONS DATA ─────────────────────────────────────────────────────────
+const TXN_KEY = 'mickey_transactions_v1';
+let transactions = [];
+function loadTransactions() {
+  try { const s = localStorage.getItem(TXN_KEY); return s ? JSON.parse(s) : []; } catch { return []; }
+}
+function saveTransactions() {
+  try { localStorage.setItem(TXN_KEY, JSON.stringify(transactions)); } catch {}
+}
+transactions = loadTransactions();
+let txnNextId = transactions.length ? Math.max(...transactions.map(t => t.id)) + 1 : 1;
+
+// ── BUY / SELL NAV TAB ────────────────────────────────────────────────────────
+let activeTxnTab = 'buy';
+function switchTxnTab(tab) {
+  activeTxnTab = tab;
+  ['buy','sell','history'].forEach(t => {
+    document.getElementById('panel-' + t).classList.toggle('active', t === tab);
+    const btn = document.getElementById('tab-' + t);
+    btn.className = 'txn-tab';
+    if (t === tab) btn.classList.add(t === 'buy' ? 'active-buy' : t === 'sell' ? 'active-sell' : 'active-buy');
+  });
+  if (tab === 'history') renderTransactions();
+  if (tab === 'buy') { populateBuySelect(); renderCategoryManager(); }
+  if (tab === 'sell') populateSellSelect();
+}
+
+function populateBuySelect() {
+  const sel = document.getElementById('buy-item');
+  const val = sel.value;
+  sel.innerHTML = '<option value="">— Choose item —</option>' +
+    items.map(i => `<option value="${i.id}"${String(i.id)===val?' selected':''}>${esc(i.name)} (${i.sku})</option>`).join('');
+}
+function populateSellSelect() {
+  const sel = document.getElementById('sell-item');
+  const val = sel.value;
+  sel.innerHTML = '<option value="">— Choose item —</option>' +
+    items.map(i => `<option value="${i.id}"${String(i.id)===val?' selected':''}>${esc(i.name)} (${i.sku}) — ${i.quantity} ${i.unit} in stock</option>`).join('');
+}
+
+function onBuyItemChange() {
+  const id = parseInt(document.getElementById('buy-item').value);
+  const preview = document.getElementById('buy-stock-preview');
+  if (!id) { preview.className='stock-preview'; return; }
+  const item = items.find(i => i.id === id);
+  preview.className = 'stock-preview show';
+  preview.innerHTML = `Current stock: <strong>${item.quantity} ${esc(item.unit)}</strong> · Location: <strong>${esc(item.location)}</strong>`;
+  updateBuyTotal();
+}
+function onSellItemChange() {
+  const id = parseInt(document.getElementById('sell-item').value);
+  const preview = document.getElementById('sell-stock-preview');
+  if (!id) { preview.className='stock-preview'; return; }
+  const item = items.find(i => i.id === id);
+  const qty = parseInt(document.getElementById('sell-qty').value) || 0;
+  preview.className = 'stock-preview show' + (item.quantity === 0 ? ' err' : item.quantity <= LOW_STOCK_THRESHOLD ? ' warn' : '');
+  preview.innerHTML = `Current stock: <strong>${item.quantity} ${esc(item.unit)}</strong> · Location: <strong>${esc(item.location)}</strong>`;
+  updateSellTotal();
+}
+function updateBuyTotal() {
+  const q = parseFloat(document.getElementById('buy-qty').value) || 0;
+  const c = parseFloat(document.getElementById('buy-unit-cost').value) || 0;
+  const tot = document.getElementById('buy-total-preview');
+  if (q > 0 && c > 0) {
+    tot.style.display = 'block';
+    document.getElementById('buy-total-val').textContent = '₦' + (q*c).toFixed(2);
+  } else { tot.style.display = 'none'; }
+}
+function updateSellTotal() {
+  const q = parseFloat(document.getElementById('sell-qty').value) || 0;
+  const p = parseFloat(document.getElementById('sell-unit-price').value) || 0;
+  const tot = document.getElementById('sell-total-preview');
+  const id = parseInt(document.getElementById('sell-item').value);
+  const item = id ? items.find(i => i.id === id) : null;
+  if (item) {
+    const preview = document.getElementById('sell-stock-preview');
+    const remaining = item.quantity - q;
+    if (q > item.quantity) {
+      preview.className = 'stock-preview show err';
+      preview.innerHTML = `⚠️ Only <strong>${item.quantity} ${esc(item.unit)}</strong> available — cannot sell ${q}`;
+    } else {
+      preview.className = 'stock-preview show' + (item.quantity <= LOW_STOCK_THRESHOLD ? ' warn' : '');
+      preview.innerHTML = `Current stock: <strong>${item.quantity} ${esc(item.unit)}</strong> · After sale: <strong>${Math.max(0,remaining)} ${esc(item.unit)}</strong>`;
+    }
+  }
+  if (q > 0 && p > 0) {
+    tot.style.display = 'block';
+    document.getElementById('sell-total-val').textContent = '₦' + (q*p).toFixed(2);
+  } else { tot.style.display = 'none'; }
+}
+
+function handleBuy() {
+  const itemId = parseInt(document.getElementById('buy-item').value);
+  const qty = parseInt(document.getElementById('buy-qty').value);
+  const cost = parseFloat(document.getElementById('buy-unit-cost').value) || 0;
+  const supplier = document.getElementById('buy-supplier').value.trim();
+  const date = document.getElementById('buy-date').value || today();
+  const notes = document.getElementById('buy-notes').value.trim();
+  if (!itemId || isNaN(qty) || qty < 1) { showToast('Please select an item and enter a valid quantity.', 'warn'); return; }
+  const item = items.find(i => i.id === itemId);
+  items = items.map(i => i.id === itemId ? { ...i, quantity: i.quantity + qty, lastUpdated: date } : i);
+  transactions.unshift({ id: txnNextId++, type: 'buy', itemId, itemName: item.name, itemSku: item.sku, qty, unitCost: cost, total: qty * cost, supplier, customer: '', date, notes });
+  saveItems(); saveTransactions();
+  showToast(`Purchased ${qty} × ${item.name}`);
+  resetBuyForm();
+  renderBuySellSummary();
+  updateBadges(getLowStock().length);
+  renderDashboard();
+}
+
+function handleSell() {
+  const itemId = parseInt(document.getElementById('sell-item').value);
+  const qty = parseInt(document.getElementById('sell-qty').value);
+  const price = parseFloat(document.getElementById('sell-unit-price').value) || 0;
+  const customer = document.getElementById('sell-customer').value.trim();
+  const date = document.getElementById('sell-date').value || today();
+  const notes = document.getElementById('sell-notes').value.trim();
+  if (!itemId || isNaN(qty) || qty < 1) { showToast('Please select an item and enter a valid quantity.', 'warn'); return; }
+  const item = items.find(i => i.id === itemId);
+  if (qty > item.quantity) { showToast('Not enough stock to complete this sale.', 'warn'); return; }
+  items = items.map(i => i.id === itemId ? { ...i, quantity: i.quantity - qty, lastUpdated: date } : i);
+  transactions.unshift({ id: txnNextId++, type: 'sell', itemId, itemName: item.name, itemSku: item.sku, qty, unitCost: 0, unitPrice: price, total: qty * price, supplier: '', customer, date, notes });
+  saveItems(); saveTransactions();
+  showToast(`Sold ${qty} × ${item.name}`);
+  resetSellForm();
+  renderBuySellSummary();
+  updateBadges(getLowStock().length);
+  renderDashboard();
+}
+
+function resetBuyForm() {
+  ['buy-item','buy-qty','buy-unit-cost','buy-supplier','buy-notes'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  document.getElementById('buy-date').value = today();
+  document.getElementById('buy-stock-preview').className = 'stock-preview';
+  document.getElementById('buy-total-preview').style.display = 'none';
+}
+function resetSellForm() {
+  ['sell-item','sell-qty','sell-unit-price','sell-customer','sell-notes'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  document.getElementById('sell-date').value = today();
+  document.getElementById('sell-stock-preview').className = 'stock-preview';
+  document.getElementById('sell-total-preview').style.display = 'none';
+}
+
+function renderBuySellSummary() {
+  const totalBought = transactions.filter(t=>t.type==='buy').reduce((s,t)=>s+t.qty,0);
+  const totalSold = transactions.filter(t=>t.type==='sell').reduce((s,t)=>s+t.qty,0);
+  const totalCost = transactions.filter(t=>t.type==='buy').reduce((s,t)=>s+(t.total||0),0);
+  const totalRevenue = transactions.filter(t=>t.type==='sell').reduce((s,t)=>s+(t.total||0),0);
+  const profit = totalRevenue - totalCost;
+  document.getElementById('buysell-summary').innerHTML = [
+    { label:'Total Purchased', val: totalBought.toLocaleString() + ' units', cls: 'ink' },
+    { label:'Total Sold', val: totalSold.toLocaleString() + ' units', cls: 'ink' },
+    { label:'Total Cost', val: '₦' + totalCost.toFixed(2), cls: 'red' },
+    { label:'Total Revenue', val: '₦' + totalRevenue.toFixed(2), cls: 'green' },
+    { label:'Net Profit', val: '₦' + profit.toFixed(2), cls: profit >= 0 ? 'green' : 'red' },
+  ].map(s => `<div class="profit-card"><div class="profit-label">${s.label}</div><div class="profit-value ${s.cls}">${s.val}</div></div>`).join('');
+}
+
+function renderTransactions() {
+  const filter = document.getElementById('txn-filter')?.value || 'all';
+  const list = document.getElementById('txn-list');
+  const filtered = filter === 'all' ? transactions : transactions.filter(t => t.type === filter);
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="txn-empty">No transactions yet. Use Buy or Sell to record stock movements.</div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(t => {
+    const sign = t.type === 'buy' ? '+' : '-';
+    const ref = t.type === 'buy' ? (t.supplier||'—') : (t.customer||'—');
+    const refLabel = t.type === 'buy' ? 'Supplier' : 'Customer';
+    const priceLabel = t.type === 'buy' ? `Cost/unit: ₦${(t.unitCost||0).toFixed(2)}` : `Price/unit: ₦${(t.unitPrice||0).toFixed(2)}`;
+    return `<div class="txn-row">
+      <div class="txn-badge ${t.type}">${t.type === 'buy' ? 'BUY' : 'SELL'}</div>
+      <div class="txn-info">
+        <div class="txn-name">${esc(t.itemName)}</div>
+        <div class="txn-meta">${esc(t.itemSku)} · ${refLabel}: ${esc(ref)} · ${esc(t.date)}${t.notes ? ' · ' + esc(t.notes) : ''}</div>
+      </div>
+      <div class="txn-qty-col">
+        <div class="txn-qty-num ${t.type}">${sign}${t.qty} units</div>
+        <div class="txn-price">${priceLabel}</div>
+      </div>
+      <div class="txn-total-col">
+        <div class="txn-total-val">₦${(t.total||0).toFixed(2)}</div>
+        <div class="txn-total-label">${t.type === 'buy' ? 'cost' : 'revenue'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function confirmClearTransactions() {
+  if (!transactions.length) { showToast('No transactions to clear.', 'warn'); return; }
+  selectedItem = null;
+  modalMode = 'cleartxn';
+  document.getElementById('modal-title').textContent = 'Clear All Transactions';
+  document.getElementById('modal-body').innerHTML = `
+    <p class="del-confirm-text">Are you sure you want to clear all <strong>${transactions.length}</strong> transactions? This cannot be undone. Inventory quantities will <strong>not</strong> be reversed.</p>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm-del" onclick="doClearTransactions()">Clear All</button>
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function doClearTransactions() {
+  transactions = [];
+  txnNextId = 1;
+  saveTransactions();
+  closeModal();
+  renderTransactions();
+  renderBuySellSummary();
+  showToast('Transaction history cleared.', 'warn');
+}
+
+// ── CATEGORY MANAGER ─────────────────────────────────────────────────────────
+function renderCategoryManager() {
+  const listEl = document.getElementById('cat-manager-list');
+  if (!listEl) return;
+  if (categories.length === 0) {
+    listEl.innerHTML = `<div style="font-size:0.8rem;color:var(--subtle);padding:4px 0">No categories yet. Add one below.</div>`;
+    return;
+  }
+  listEl.innerHTML = categories.map((c, idx) => {
+    const count = items.filter(i => i.category === c).length;
+    const canDel = categories.length > 1;
+    return `<div class="cat-list-item">
+      <span class="chip ${CHIP_CLASSES[idx % CHIP_CLASSES.length]}" style="flex-shrink:0">${esc(c)}</span>
+      <span class="cat-list-name"></span>
+      <span class="cat-list-count">${count} item${count!==1?'s':''}</span>
+      <button class="cat-list-del" onclick="removeCategory(${idx})" ${canDel?'':'disabled'} title="${canDel?'Remove category':'Need at least 1 category'}">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function addCategory() {
+  const input = document.getElementById('new-cat-input');
+  const name = input.value.trim();
+  if (!name) { showToast('Please enter a category name.', 'warn'); return; }
+  if (categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+    showToast('Category already exists.', 'warn'); return;
+  }
+  categories.push(name);
+  saveCategories();
+  input.value = '';
+  renderCategoryManager();
+  refreshCategoryDropdowns();
+  renderDashboard();
+  showToast(`Category "${name}" added.`);
+}
+
+function removeCategory(idx) {
+  if (categories.length <= 1) { showToast('Need at least one category.', 'warn'); return; }
+  const name = categories[idx];
+  const inUse = items.filter(i => i.category === name).length;
+  if (inUse > 0) {
+    // Reassign items to the first remaining category
+    const fallback = categories.find((_, i) => i !== idx);
+    items = items.map(i => i.category === name ? { ...i, category: fallback } : i);
+    saveItems();
+    showToast(`"${name}" removed. ${inUse} item${inUse!==1?'s were':' was'} moved to "${fallback}".`, 'warn');
+  } else {
+    showToast(`Category "${name}" removed.`, 'warn');
+  }
+  categories.splice(idx, 1);
+  saveCategories();
+  renderCategoryManager();
+  refreshCategoryDropdowns();
+  renderDashboard();
+  if (currentView === 'inventory') renderInventory();
+}
+
+function refreshCategoryDropdowns() {
+  // Refresh the inventory filter dropdown
+  const filterCat = document.getElementById('filter-cat');
+  if (filterCat) {
+    const prev = filterCat.value;
+    filterCat.innerHTML = '<option value="All">All Categories</option>' +
+      '<option value="" disabled>———</option>' +
+      categories.map(c => `<option value="${esc(c)}"${prev===c?' selected':''}>${esc(c)}</option>`).join('');
+  }
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function navigateTo(key) {
+  currentView = key;
+  closeMobileSidebar();
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === key));
+  document.querySelectorAll('.mob-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === key));
+  document.querySelectorAll('.mnav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === key));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + key).classList.add('active');
+  const labels = { dashboard:'Dashboard', inventory:'Inventory', alerts:'Alerts', reports:'Reports', buysell:'Buy / Sell', users:'Users' };
+  document.getElementById('desktop-page-title').textContent = labels[key];
+  document.getElementById('mobile-page-title').textContent = labels[key];
+  const showAdd = false; // Add Item button now lives in the Buy section
+  document.getElementById('desktop-add-btn').style.display = showAdd ? 'flex' : 'none';
+  const mab = document.getElementById('mobile-add-btn');
+  if (mab) mab.style.display = showAdd ? 'flex' : 'none';
+  renderView(key);
+}
+
+function renderView(key) {
+  if (key === 'dashboard') renderDashboard();
+  if (key === 'inventory') renderInventory();
+  if (key === 'alerts') renderAlerts();
+  if (key === 'reports') renderReports();
+  if (key === 'buysell') {
+    renderBuySellSummary();
+    switchTxnTab(activeTxnTab);
+    renderCategoryManager();
+  }
+  if (key === 'users') renderUsers();
+}
+
+// ── COMPUTED ─────────────────────────────────────────────────────────────────
+function getLowStock() { return items.filter(i => i.quantity <= LOW_STOCK_THRESHOLD); }
+function getTotalQty() { return items.reduce((s,i) => s + i.quantity, 0); }
+function getByCategory() {
+  // Include all known categories + any orphaned categories from items
+  const allCats = [...new Set([...categories, ...items.map(i => i.category)])];
+  return allCats.map(c => ({
+    cat: c,
+    count: items.filter(i => i.category === c).length,
+    qty: items.filter(i => i.category === c).reduce((s,i) => s + i.quantity, 0)
+  }));
+}
+function getFiltered() {
+  const q = document.getElementById('search-input')?.value.toLowerCase() || '';
+  const cat = document.getElementById('filter-cat')?.value || 'All';
+  return items.filter(i => {
+    const ms = i.name.toLowerCase().includes(q) || i.sku.toLowerCase().includes(q);
+    const mc = cat === 'All' || i.category === cat;
+    return ms && mc;
+  });
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const lowStock = getLowStock();
+  const totalQty = getTotalQty();
+  const byCategory = getByCategory();
+  updateBadges(lowStock.length);
+
+  // Stat cards
+  const statData = [
+    { label:'Total SKUs', value: items.length, sub:'all categories' },
+    { label:'Total Stock', value: totalQty.toLocaleString(), sub:'units' },
+    { label:'Low Stock', value: lowStock.length, sub:'need attention', accent: lowStock.length > 0 ? 'var(--red)' : 'var(--green)' },
+    { label:'Categories', value: categories.length, sub:'active' },
+  ];
+  document.getElementById('stat-row').innerHTML = statData.map(s => `
+    <div class="stat-card">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value" style="color:${s.accent||'var(--ink)'}">${s.value}</div>
+      ${s.sub ? `<div class="stat-sub">${s.sub}</div>` : ''}
+    </div>`).join('');
+
+  // Category cards
+  document.getElementById('cat-row').innerHTML = byCategory.map(bc => `
+    <div class="cat-card">
+      <div class="cat-card-label">${bc.cat}</div>
+      <div class="cat-card-value">${bc.count} <span class="cat-card-unit">SKUs</span></div>
+      <div class="cat-card-sub">${bc.qty.toLocaleString()} units total</div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" style="width:${totalQty ? Math.min(100,(bc.qty/totalQty)*100) : 0}%"></div>
+      </div>
+    </div>`).join('');
+
+  // Low stock box
+  document.getElementById('low-stock-box-dash').innerHTML = lowStock.length > 0 ? `
+    <div class="low-stock-box">
+      <div class="low-stock-title">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Low Stock Warning
+      </div>
+      <div class="low-stock-chips">
+        ${lowStock.map(i => `<div class="low-stock-chip"><strong>${i.name}</strong><em>${i.quantity} left</em></div>`).join('')}
+      </div>
+    </div>` : '';
+}
+
+// ── INVENTORY ─────────────────────────────────────────────────────────────────
+function renderInventory() {
+  const filtered = getFiltered();
+  const isMobile = window.innerWidth < 768;
+  const tableEl = document.getElementById('desktop-table');
+  const cardsEl = document.getElementById('mobile-cards');
+
+  if (isMobile) {
+    tableEl.style.display = 'none';
+    cardsEl.style.display = 'flex';
+    cardsEl.innerHTML = filtered.length === 0
+      ? `<div style="text-align:center;color:var(--subtle);padding:32px;background:var(--white);border-radius:14px">No items found.</div>`
+      : filtered.map(item => renderMobileCard(item)).join('');
+  } else {
+    tableEl.style.display = 'block';
+    cardsEl.style.display = 'none';
+    const tbody = document.getElementById('table-body');
+    tbody.innerHTML = filtered.length === 0
+      ? `<tr><td colspan="7" class="table-empty">No items found.</td></tr>`
+      : filtered.map(item => renderTableRow(item)).join('');
+  }
+  document.getElementById('count-hint').textContent = `${filtered.length} of ${items.length} items`;
+}
+
+const CHIP_CLASSES = ['chip-goods','chip-equipment','chip-cat3','chip-cat4','chip-cat5','chip-cat6'];
+function chipClass(cat) {
+  const idx = categories.indexOf(cat);
+  return CHIP_CLASSES[idx >= 0 ? idx % CHIP_CLASSES.length : 0];
+}
+
+function renderTableRow(item) {
+  const isLow = item.quantity <= LOW_STOCK_THRESHOLD;
+  return `
+    <tr>
+      <td class="td-name">${esc(item.name)}</td>
+      <td class="td-sku">${esc(item.sku)}</td>
+      <td><span class="chip ${chipClass(item.category)}">${esc(item.category)}</span></td>
+      <td class="qty-cell ${isLow?'low-qty':'ok-qty'}">
+        ${item.quantity} <span class="qty-unit">${esc(item.unit)}</span>
+        ${isLow ? '<span class="low-tag">LOW</span>' : ''}
+      </td>
+      <td class="td-loc">${esc(item.location)}</td>
+      <td class="td-date">${esc(item.lastUpdated)}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn-edit" onclick="openEdit(${item.id})" title="Edit">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-delete" onclick="openDelete(${item.id})" title="Delete">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+}
+
+function renderMobileCard(item) {
+  const isLow = item.quantity <= LOW_STOCK_THRESHOLD;
+  return `
+    <div class="item-card ${isLow?'low':''}">
+      <div class="card-top">
+        <div style="flex:1;margin-right:10px">
+          <div class="card-name">${esc(item.name)}</div>
+          <div class="card-sku">${esc(item.sku)}</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-edit-card" onclick="openEdit(${item.id})">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-delete-card" onclick="openDelete(${item.id})">
+            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="card-meta">
+        <span class="chip ${chipClass(item.category)}">${esc(item.category)}</span>
+        <span class="card-qty ${isLow?'low':''}">${item.quantity} ${esc(item.unit)}${isLow?'<span class="low-tag">LOW</span>':''}</span>
+        <span class="card-loc">📍 ${esc(item.location)}</span>
+        <span class="card-date">🗓 ${esc(item.lastUpdated)}</span>
+      </div>
+    </div>`;
+}
+
+// ── ALERTS ────────────────────────────────────────────────────────────────────
+function renderAlerts() {
+  const lowStock = getLowStock();
+  const el = document.getElementById('alerts-content');
+  if (lowStock.length === 0) {
+    el.innerHTML = `
+      <div class="all-good-box">
+        <div class="all-good-emoji">✅</div>
+        <div class="all-good-title">All stock levels are healthy!</div>
+        <div class="all-good-sub">No items below threshold of ${LOW_STOCK_THRESHOLD} units.</div>
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div class="alert-warning-bar">⚠️ ${lowStock.length} item${lowStock.length>1?'s':''} below minimum threshold (${LOW_STOCK_THRESHOLD} units)</div>
+      <div class="alert-list">
+        ${lowStock.map(item => `
+          <div class="alert-item">
+            <div class="alert-item-info">
+              <div class="alert-item-name">${esc(item.name)}</div>
+              <div class="alert-item-meta">SKU: ${esc(item.sku)} · ${esc(item.location)} · ${esc(item.category)}</div>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <div class="alert-qty-num">${item.quantity}</div>
+              <div class="alert-qty-unit">${esc(item.unit)} left</div>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }
+}
+
+// ── REPORTS ───────────────────────────────────────────────────────────────────
+function renderReports() {
+  const byCategory = getByCategory();
+  const totalQty = getTotalQty();
+  const lowStock = getLowStock();
+
+  // Category bars
+  document.getElementById('report-cat-bars').innerHTML = byCategory.map(bc => `
+    <div class="report-bar-row">
+      <div class="report-bar-label">
+        <span class="report-bar-cat">${esc(bc.cat)}</span>
+        <span class="report-bar-qty">${bc.qty.toLocaleString()} units (${bc.count} SKUs)</span>
+      </div>
+      <div class="report-progress-track">
+        <div class="report-progress-fill" style="width:${totalQty ? (bc.qty/totalQty)*100 : 0}%"></div>
+      </div>
+    </div>`).join('');
+
+  // Summary
+  const summaryData = [
+    ['Total Unique Items', items.length],
+    ['Total Units in Stock', totalQty.toLocaleString()],
+    ['Low Stock Items', lowStock.length],
+    ['Healthy Stock Items', items.length - lowStock.length],
+  ];
+  document.getElementById('report-summary').innerHTML = summaryData.map(([k,v]) => `
+    <div class="summary-row">
+      <span class="summary-key">${k}</span>
+      <span class="summary-val">${v}</span>
+    </div>`).join('');
+
+  // Top 5
+  const top5 = [...items].sort((a,b) => b.quantity - a.quantity).slice(0,5);
+  document.getElementById('report-top5').innerHTML = top5.map((item,i) => `
+    <div class="top-item-row">
+      <span class="top-rank">#${i+1}</span>
+      <span class="top-name">${esc(item.name)}</span>
+      <span class="top-qty">${item.quantity.toLocaleString()} <span class="top-qty-unit">${esc(item.unit)}</span></span>
+    </div>`).join('');
+}
+
+// ── BADGES ────────────────────────────────────────────────────────────────────
+function updateBadges(count) {
+  const show = count > 0;
+  const dbadge = document.getElementById('desktop-alert-badge');
+  dbadge.style.display = show ? 'inline-block' : 'none';
+  dbadge.textContent = count;
+  document.querySelectorAll('.mob-alert-badge').forEach(b => { b.style.display = show?'inline-block':'none'; b.textContent = count; });
+  const mnb = document.getElementById('mobile-nav-badge');
+  mnb.style.display = show ? 'inline-block' : 'none';
+  mnb.textContent = count;
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openAdd() {
+  modalMode = 'add';
+  selectedItem = null;
+  document.getElementById('modal-title').textContent = 'Add New Item';
+  document.getElementById('modal-body').innerHTML = buildForm({ name:'', category:categories[0]||'', sku:'', quantity:'', unit:'pcs', location:'', lastUpdated: today() });
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function openEdit(id) {
+  const item = items.find(i => i.id === id);
+  modalMode = 'edit';
+  selectedItem = item;
+  document.getElementById('modal-title').textContent = 'Edit Item';
+  document.getElementById('modal-body').innerHTML = buildForm(item);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function openDelete(id) {
+  selectedItem = items.find(i => i.id === id);
+  modalMode = 'delete';
+  document.getElementById('modal-title').textContent = 'Delete Item';
+  document.getElementById('modal-body').innerHTML = `
+    <p class="del-confirm-text">Are you sure you want to delete <strong>${esc(selectedItem.name)}</strong>? This action cannot be undone.</p>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm-del" onclick="handleDelete()">Delete</button>
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  modalMode = null; selectedItem = null;
+}
+function handleOverlayClick(e) { if (e.target === e.currentTarget) closeModal(); }
+
+function buildForm(f) {
+  const catOptions = categories.map((c,i) => {
+    const sep = i > 0 ? `<option value="" class="separator" disabled>———</option>` : '';
+    return sep + `<option value="${esc(c)}"${f.category===c?' selected':''}>${esc(c)}</option>`;
+  }).join('');
+  return `
+    <div class="form-group">
+      <label>Item Name *</label>
+      <input class="input" id="f-name" value="${esc(f.name)}" placeholder="e.g. Network Router"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>SKU *</label>
+        <input class="input" id="f-sku" value="${esc(f.sku)}" placeholder="e.g. EQ-010"/>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select class="input select-cat" id="f-category" style="width:100%">${catOptions}</select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Quantity *</label>
+        <input class="input" id="f-quantity" type="number" min="0" inputmode="numeric" value="${esc(String(f.quantity))}" placeholder="0"/>
+      </div>
+      <div class="form-group">
+        <label>Unit</label>
+        <input class="input" id="f-unit" value="${esc(f.unit)}" placeholder="pcs"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Location</label>
+      <input class="input" id="f-location" value="${esc(f.location)}" placeholder="e.g. Warehouse A"/>
+    </div>
+    <div class="form-group">
+      <label>Last Updated</label>
+      <input class="input" id="f-lastUpdated" type="date" value="${esc(f.lastUpdated)}"/>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="handleSave()">${modalMode==='add'?'Add Item':'Save Changes'}</button>
+    </div>`;
+}
+
+function handleSave() {
+  if (modalMode === 'adduser' || modalMode === 'edituser') { handleSaveUser(); return; }
+  if (modalMode === 'deleteuser') { handleDeleteUser(); return; }
+  const name = document.getElementById('f-name').value.trim();
+  const sku = document.getElementById('f-sku').value.trim();
+  const qty = parseInt(document.getElementById('f-quantity').value);
+  const category = document.getElementById('f-category').value;
+  const unit = document.getElementById('f-unit').value.trim() || 'pcs';
+  const location = document.getElementById('f-location').value.trim();
+  const lastUpdated = document.getElementById('f-lastUpdated').value;
+  if (!name || !sku || isNaN(qty) || qty < 0) return;
+  if (modalMode === 'add') {
+    items.unshift({ id: nextId++, name, sku, category, quantity: qty, unit, location, lastUpdated });
+    showToast('Item added successfully.');
+  } else {
+    items = items.map(i => i.id === selectedItem.id ? { ...i, name, sku, category, quantity: qty, unit, location, lastUpdated } : i);
+    showToast('Item updated.');
+  }
+  saveItems();
+  closeModal();
+  renderView(currentView);
+  updateBadges(getLowStock().length);
+}
+
+function handleDelete() {
+  items = items.filter(i => i.id !== selectedItem.id);
+  saveItems();
+  showToast('Item deleted.', 'warn');
+  closeModal();
+  renderView(currentView);
+  updateBadges(getLowStock().length);
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function showToast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = type;
+  el.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+// ── MOBILE SIDEBAR ────────────────────────────────────────────────────────────
+function closeMobileSidebar() {
+  document.getElementById('mobile-sidebar-overlay').style.display = 'none';
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function today() { return new Date().toISOString().slice(0,10); }
+
+// ── DATE HEADERS ──────────────────────────────────────────────────────────────
+function setDateHeaders() {
+  const d = new Date();
+  const long = d.toLocaleDateString('en-GB', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const short = d.toLocaleDateString('en-GB', { weekday:'short', year:'numeric', month:'short', day:'numeric' });
+  document.getElementById('desktop-page-date').textContent = long;
+  document.getElementById('mobile-page-date').textContent = short;
+}
+
+// ── RESPONSIVE SWITCH ─────────────────────────────────────────────────────────
+window.addEventListener('resize', () => {
+  if (currentView === 'inventory') renderInventory();
+});
+
+// ── USER MANAGEMENT ──────────────────────────────────────────────────────────
+const USERS_KEY   = 'mickey_users_v1';
+const AUTH_KEY    = 'mickey_auth_v1'; // stores logged-in username
+
+const DEFAULT_USERS = [
+  { id: 1, username: 'mickeysystem', displayName: 'Mickey Admin', role: 'admin',
+    passwordHash: simpleHash('mickey33') }
+];
+
+function simpleHash(str) {
+  // Lightweight deterministic hash (not cryptographic, but prevents plain-text storage)
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16);
+}
+
+function loadUsers() {
+  try {
+    const s = localStorage.getItem(USERS_KEY);
+    return s ? JSON.parse(s) : DEFAULT_USERS;
+  } catch { return DEFAULT_USERS; }
+}
+function saveUsers() {
+  try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch {}
+}
+
+let users = loadUsers();
+let nextUserId = users.length ? Math.max(...users.map(u => u.id)) + 1 : 2;
+let currentUser = null; // set on login
+
+function isAuthenticated() {
+  const u = sessionStorage.getItem(AUTH_KEY);
+  return u ? users.find(x => x.username === u) || null : null;
+}
+
+function attemptLogin() {
+  const username = document.getElementById('login-user').value.trim().toLowerCase();
+  const pass     = document.getElementById('login-pass').value;
+  const errEl    = document.getElementById('login-error');
+  const card     = document.getElementById('login-card');
+  const uEl      = document.getElementById('login-user');
+  const pEl      = document.getElementById('login-pass');
+
+  const matched = users.find(u => u.username === username && u.passwordHash === simpleHash(pass));
+
+  if (matched) {
+    errEl.classList.remove('show');
+    uEl.classList.remove('error');
+    pEl.classList.remove('error');
+    sessionStorage.setItem(AUTH_KEY, matched.username);
+    currentUser = matched;
+    document.getElementById('login-screen').classList.add('hidden');
+    initApp();
+  } else {
+    errEl.classList.add('show');
+    uEl.classList.add('error');
+    pEl.classList.add('error');
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+    pEl.value = '';
+    pEl.focus();
+  }
+}
+
+function loginKeydown(e) {
+  if (e.key === 'Enter') attemptLogin();
+}
+
+function togglePassword() {
+  const pEl = document.getElementById('login-pass');
+  const eyeOpen   = document.getElementById('eye-open');
+  const eyeClosed = document.getElementById('eye-closed');
+  const isHidden  = pEl.type === 'password';
+  pEl.type = isHidden ? 'text' : 'password';
+  eyeOpen.style.display   = isHidden ? 'none'  : 'block';
+  eyeClosed.style.display = isHidden ? 'block' : 'none';
+}
+
+function doLogout() {
+  sessionStorage.removeItem(AUTH_KEY);
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-error').classList.remove('show');
+  document.getElementById('login-user').focus();
+}
+
+// ── SIDEBAR USER INFO ─────────────────────────────────────────────────────────
+function updateSidebarUser() {
+  if (!currentUser) return;
+  const initials = currentUser.displayName.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('sidebar-username').textContent = currentUser.displayName;
+  document.getElementById('sidebar-role').textContent = currentUser.role === 'admin' ? 'Administrator' : 'Staff';
+  // Show Users nav only for admins
+  const showUsers = currentUser.role === 'admin';
+  const ub = document.getElementById('nav-users-btn');
+  const mub = document.getElementById('mob-nav-users-btn');
+  if (ub)  ub.style.display  = showUsers ? 'flex' : 'none';
+  if (mub) mub.style.display = showUsers ? 'flex' : 'none';
+}
+
+// ── USERS VIEW ────────────────────────────────────────────────────────────────
+function renderUsers() {
+  const el = document.getElementById('users-content');
+  if (!el) return;
+
+  const adminCount = users.filter(u => u.role === 'admin').length;
+
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+      <div>
+        <div style="font-size:0.72rem;color:var(--subtle);margin-top:3px">${users.length} user${users.length!==1?'s':''} · Admin-only section</div>
+      </div>
+      <button class="btn-add" onclick="openAddUser()">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add User
+      </button>
+    </div>
+    <div class="user-list">
+      ${users.map(u => {
+        const isYou = u.username === currentUser?.username;
+        const initials = u.displayName.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+        const canDelete = !isYou && !(u.role === 'admin' && adminCount <= 1);
+        return `
+          <div class="user-card">
+            <div class="user-avatar" style="background:${u.role==='admin'?'var(--ink)':'#1d4ed8'}">${initials}</div>
+            <div class="user-info">
+              <div class="user-name">${esc(u.displayName)}${isYou?'<span class="user-you-tag">You</span>':''}</div>
+              <div class="user-username">@${esc(u.username)}</div>
+              <span class="user-role-badge ${u.role==='admin'?'role-admin':'role-staff'}">${u.role==='admin'?'Administrator':'Staff'}</span>
+            </div>
+            <div class="user-actions">
+              <button class="btn-edit" onclick="openEditUser(${u.id})" title="Edit user">
+                <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              ${canDelete ? `
+              <button class="btn-delete" onclick="openDeleteUser(${u.id})" title="Delete user">
+                <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+              </button>` : `<div style="width:31px"></div>`}
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+// ── USER MODAL HELPERS ────────────────────────────────────────────────────────
+function openAddUser() {
+  modalMode = 'adduser';
+  selectedItem = null;
+  document.getElementById('modal-title').textContent = 'Add New User';
+  document.getElementById('modal-body').innerHTML = buildUserForm({});
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function openEditUser(id) {
+  const u = users.find(x => x.id === id);
+  modalMode = 'edituser';
+  selectedItem = u;
+  document.getElementById('modal-title').textContent = 'Edit User';
+  document.getElementById('modal-body').innerHTML = buildUserForm(u, true);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function openDeleteUser(id) {
+  const u = users.find(x => x.id === id);
+  selectedItem = u;
+  modalMode = 'deleteuser';
+  document.getElementById('modal-title').textContent = 'Remove User';
+  document.getElementById('modal-body').innerHTML = `
+    <p class="del-confirm-text">Are you sure you want to remove <strong>${esc(u.displayName)}</strong> (@${esc(u.username)})? They will no longer be able to sign in.</p>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm-del" onclick="handleDeleteUser()">Remove User</button>
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function openChangePw() {
+  modalMode = 'changepw';
+  selectedItem = currentUser;
+  document.getElementById('modal-title').textContent = 'Change Password';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-group">
+      <label>Current Password *</label>
+      <input class="input" id="cpw-current" type="password" placeholder="Enter current password"/>
+    </div>
+    <div class="form-group">
+      <label>New Password *</label>
+      <input class="input" id="cpw-new" type="password" placeholder="Min. 4 characters"/>
+    </div>
+    <div class="form-group">
+      <label>Confirm New Password *</label>
+      <input class="input" id="cpw-confirm" type="password" placeholder="Repeat new password"/>
+    </div>
+    <div class="login-error" id="cpw-error" style="display:none;margin-bottom:10px"></div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="handleChangePw()">Update Password</button>
+    </div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function handleChangePw() {
+  const current = document.getElementById('cpw-current').value;
+  const newPw   = document.getElementById('cpw-new').value;
+  const confirm = document.getElementById('cpw-confirm').value;
+  const errEl   = document.getElementById('cpw-error');
+
+  const show = msg => { errEl.textContent = msg; errEl.style.display = 'block'; };
+
+  if (simpleHash(current) !== currentUser.passwordHash) return show('Current password is incorrect.');
+  if (newPw.length < 4) return show('New password must be at least 4 characters.');
+  if (newPw !== confirm) return show('Passwords do not match.');
+
+  users = users.map(u => u.id === currentUser.id ? { ...u, passwordHash: simpleHash(newPw) } : u);
+  currentUser = users.find(u => u.id === currentUser.id);
+  saveUsers();
+  closeModal();
+  showToast('Password updated successfully.');
+}
+
+function buildUserForm(u, isEdit = false) {
+  const adminCount = users.filter(x => x.role === 'admin').length;
+  const isSelf = isEdit && u.username === currentUser?.username;
+  const lockedRole = isEdit && u.role === 'admin' && adminCount <= 1;
+
+  return `
+    <div class="form-row">
+      <div class="form-group">
+        <label>Display Name *</label>
+        <input class="input" id="uf-displayName" value="${esc(u.displayName||'')}" placeholder="e.g. John Smith"/>
+      </div>
+      <div class="form-group">
+        <label>Username *</label>
+        <input class="input" id="uf-username" value="${esc(u.username||'')}" placeholder="e.g. john.smith" ${isEdit?'readonly style="opacity:0.6"':''}/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Role</label>
+      <select class="input select-cat" id="uf-role" style="width:100%" ${lockedRole?'disabled title="Cannot demote the only admin"':''}>
+        <option value="admin" ${(u.role==='admin'||!isEdit)?'selected':''}>Administrator — full access + user management</option>
+        <option value="staff" ${u.role==='staff'?'selected':''}>Staff — inventory, buy/sell, reports only</option>
+      </select>
+      ${lockedRole?'<div style="font-size:0.72rem;color:var(--orange);margin-top:5px">⚠️ Cannot change — this is the only administrator.</div>':''}
+    </div>
+    ${isEdit ? `
+    <div style="background:var(--surface);border-radius:10px;padding:14px;margin-bottom:14px">
+      <div style="font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px">Change Password (leave blank to keep current)</div>
+      <div class="form-row" style="margin-bottom:0">
+        <div class="form-group" style="margin-bottom:0">
+          <label>New Password</label>
+          <input class="input" id="uf-newpw" type="password" placeholder="Min. 4 characters"/>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>Confirm</label>
+          <input class="input" id="uf-confirmpw" type="password" placeholder="Repeat"/>
+        </div>
+      </div>
+    </div>` : `
+    <div class="form-row">
+      <div class="form-group">
+        <label>Password *</label>
+        <input class="input" id="uf-newpw" type="password" placeholder="Min. 4 characters"/>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password *</label>
+        <input class="input" id="uf-confirmpw" type="password" placeholder="Repeat"/>
+      </div>
+    </div>`}
+    <div class="login-error" id="uf-error" style="display:none;margin-bottom:10px"></div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="handleSaveUser()">${isEdit?'Save Changes':'Add User'}</button>
+    </div>`;
+}
+
+function handleSaveUser() {
+  const displayName = document.getElementById('uf-displayName').value.trim();
+  const username    = modalMode === 'edituser'
+    ? selectedItem.username
+    : document.getElementById('uf-username').value.trim().toLowerCase().replace(/\s+/g,'.');
+  const role    = document.getElementById('uf-role')?.value || 'staff';
+  const newPw   = document.getElementById('uf-newpw')?.value || '';
+  const confirm = document.getElementById('uf-confirmpw')?.value || '';
+  const errEl   = document.getElementById('uf-error');
+
+  const show = msg => { errEl.textContent = msg; errEl.style.display = 'block'; };
+
+  if (!displayName) return show('Display name is required.');
+  if (!username)    return show('Username is required.');
+  if (!/^[a-z0-9._-]+$/.test(username)) return show('Username may only contain letters, numbers, dots, hyphens, underscores.');
+
+  if (modalMode === 'adduser') {
+    if (users.find(u => u.username === username)) return show('That username is already taken.');
+    if (!newPw) return show('Password is required.');
+    if (newPw.length < 4) return show('Password must be at least 4 characters.');
+    if (newPw !== confirm) return show('Passwords do not match.');
+    users.push({ id: nextUserId++, username, displayName, role, passwordHash: simpleHash(newPw) });
+    showToast(`User "${displayName}" added.`);
+  } else {
+    // Edit — password change is optional
+    if (newPw) {
+      if (newPw.length < 4) return show('New password must be at least 4 characters.');
+      if (newPw !== confirm) return show('Passwords do not match.');
+    }
+    users = users.map(u => {
+      if (u.id !== selectedItem.id) return u;
+      return { ...u, displayName, role, ...(newPw ? { passwordHash: simpleHash(newPw) } : {}) };
+    });
+    // Refresh currentUser if editing self
+    if (selectedItem.id === currentUser?.id) {
+      currentUser = users.find(u => u.id === currentUser.id);
+      updateSidebarUser();
+    }
+    showToast('User updated.');
+  }
+
+  saveUsers();
+  closeModal();
+  renderUsers();
+}
+
+function handleDeleteUser() {
+  users = users.filter(u => u.id !== selectedItem.id);
+  saveUsers();
+  showToast(`User removed.`, 'warn');
+  closeModal();
+  renderUsers();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function initApp() {
+  document.getElementById('app').style.display = 'flex';
+  setDateHeaders();
+  updateBadges(getLowStock().length);
+  updateSidebarUser();
+  ['buy-date','sell-date'].forEach(id => { const el = document.getElementById(id); if(el) el.value = today(); });
+  refreshCategoryDropdowns();
+  renderDashboard();
+}
+
+// Boot
+const savedUser = isAuthenticated();
+if (savedUser) {
+  currentUser = savedUser;
+  document.getElementById('login-screen').classList.add('hidden');
+  initApp();
+} else {
+  document.getElementById('login-user').focus();
+}
+</script>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// PWA — SERVICE WORKER (inline via Blob) + OFFLINE / INSTALL LOGIC
+// ══════════════════════════════════════════════════════════════════════════════
+
+(function() {
+  'use strict';
+
+  const CACHE_NAME = 'mickey-system-v1';
+
+  // ── 1. Register an inline Service Worker via a Blob URL ──────────────────
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+const CACHE = '${CACHE_NAME}';
+
+// On install: nothing to pre-cache (the page gets cached on its first real
+// fetch via the navigation handler below). We deliberately avoid
+// cache.addAll with a guessed self-URL here — on GitHub Pages (and most
+// subdirectory hosts) the app doesn't live at the domain root, and a wrong
+// guess would make the whole install step fail.
+self.addEventListener('install', event => {
+  self.skipWaiting();
+});
+
+// On activate: delete old caches
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+// On fetch: cache-first for navigation (the HTML), network-first for fonts/external
+self.addEventListener('fetch', event => {
+  const req = event.request;
+
+  // Only handle GET requests
+  if (req.method !== 'GET') return;
+
+  // For same-origin HTML navigation: cache-first with network update
+  if (req.mode === 'navigate' || req.destination === 'document') {
+    event.respondWith(
+      caches.open(CACHE).then(cache =>
+        fetch(req).then(res => {
+          if (res && res.status === 200) cache.put(req, res.clone());
+          return res;
+        }).catch(() => cache.match(req))
+      )
+    );
+    return;
+  }
+
+  // For Google Fonts and other external assets: stale-while-revalidate
+  if (req.url.includes('fonts.googleapis.com') || req.url.includes('fonts.gstatic.com')) {
+    event.respondWith(
+      caches.open(CACHE).then(cache =>
+        cache.match(req).then(cached => {
+          const networkFetch = fetch(req).then(res => {
+            if (res && res.status === 200) cache.put(req, res.clone());
+            return res;
+          }).catch(() => cached);
+          return cached || networkFetch;
+        })
+      )
+    );
+    return;
+  }
+
+  // Default: network-first, fall back to cache
+  event.respondWith(
+    fetch(req).catch(() => caches.match(req))
+  );
+});
+`;
+
+    try {
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(blob);
+
+      navigator.serviceWorker.register(swUrl, { scope: './' })
+        .then(reg => {
+          console.log('[Mickey SW] Registered, scope:', reg.scope);
+          // Keep the blob URL alive; revoke after SW is active
+          if (reg.installing) {
+            reg.installing.addEventListener('statechange', function() {
+              if (this.state === 'activated') URL.revokeObjectURL(swUrl);
+            });
+          } else {
+            setTimeout(() => URL.revokeObjectURL(swUrl), 5000);
+          }
+        })
+        .catch(err => {
+          // Blob SW registration can fail in some browsers (Firefox strict mode,
+          // file:// protocol). Silently ignore — app still works via localStorage.
+          console.warn('[Mickey SW] Registration skipped:', err.message);
+          URL.revokeObjectURL(swUrl);
+        });
+    } catch(e) {
+      console.warn('[Mickey SW] Blob approach unavailable:', e.message);
+    }
+  }
+
+  // ── 2. Offline / Online detection ────────────────────────────────────────
+  function setOfflineBanner(offline) {
+    const banner = document.getElementById('offline-banner');
+    if (!banner) return;
+    // Push main content down when banner is visible
+    if (offline) {
+      banner.classList.add('show');
+      document.body.style.paddingTop = banner.offsetHeight + 'px';
+    } else {
+      banner.classList.remove('show');
+      document.body.style.paddingTop = '';
+    }
+  }
+
+  window.addEventListener('online',  () => setOfflineBanner(false));
+  window.addEventListener('offline', () => setOfflineBanner(true));
+
+  // Set initial state
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!navigator.onLine) setOfflineBanner(true);
+  });
+
+  // ── 3. PWA Install Prompt ─────────────────────────────────────────────────
+  let deferredInstallPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+
+    // Don't show if user previously dismissed
+    if (sessionStorage.getItem('mickey_install_dismissed')) return;
+
+    // Show our custom prompt after a short delay
+    setTimeout(() => {
+      const el = document.getElementById('install-prompt');
+      if (el) el.classList.add('show');
+    }, 3000);
+  });
+
+  window.doInstall = function() {
+    const el = document.getElementById('install-prompt');
+    if (el) el.classList.remove('show');
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(choice => {
+        if (choice.outcome === 'accepted') {
+          console.log('[Mickey PWA] App installed.');
+        }
+        deferredInstallPrompt = null;
+      });
+    }
+  };
+
+  window.dismissInstall = function() {
+    const el = document.getElementById('install-prompt');
+    if (el) el.classList.remove('show');
+    sessionStorage.setItem('mickey_install_dismissed', '1');
+    deferredInstallPrompt = null;
+  };
+
+  // Hide install prompt once app is installed
+  window.addEventListener('appinstalled', () => {
+    const el = document.getElementById('install-prompt');
+    if (el) el.classList.remove('show');
+    deferredInstallPrompt = null;
+    console.log('[Mickey PWA] Installed successfully.');
+  });
+
+})();
+</script>
+</body>
+</html>
